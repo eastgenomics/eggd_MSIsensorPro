@@ -1,72 +1,12 @@
 {
-  "name": "eggd_<tool_name>",
-  "title": "eggd_<tool_name>",
-  "summary": "description",
-  "dxapi": "1.0.0",
-  "version": "1.0.0",
+  "name": "eggd_msisensor-pro",
+  "title": "eggd_MSIsensorPro",
+  "summary": "Runs the msisensor-pro pro workflow packaged as an asset",
+  "dxapi": "0.1.0",
+  "version": "0.1.0",
   "properties": {
-    "githubRelease": "1.0.0"
-    },
-  "inputSpec": [
-    {
-      "name": "input_file",
-      "class": "file",
-      "optional": true,
-      "label": "Name of input file",
-      "patterns": [
-        "*.tsv", "*.vcf", "*.bed", "*.xlsx"
-      ],
-      "help": "Description"
-    },
-    {
-      "name": "input_file_array",
-      "class": "array:file",
-      "optional": false,
-      "label": "Name of input file array",
-      "suggestions": [
-        {
-        "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-        "path": "/folder1/folder2/"
-        }
-      ],
-      "help": "Description"
-    },
-    {
-      "name": "input_boolean",
-      "class": "boolean",
-      "optional": true,
-      "default": true,
-      "label": "Name of field",
-      "help": "Description"
-    },
-    {
-      "name": "input_string",
-      "class": "string",
-      "label": "Input string field name",
-      "optional": true,
-      "default": "default string input",
-      "help": "Description"
-    }
-  ],
-  "outputSpec": [
-    {
-      "name": "output_file",
-      "class": "file",
-      "label": "output file",
-      "patterns": [
-        "*.tsv", "*.vcf", "*.bed", "*.xlsx"
-      ],
-      "help": "Description"
-    },
-    {
-      "name": "output_files_array",
-      "class": "array:file",
-      "label": "output files",
-      "optional": true,
-      "help": "Description"
-    }
-
-  ],
+    "githubRelease": "0.1.0"
+  },
   "runSpec": {
     "timeoutPolicy": {
       "*": {
@@ -74,37 +14,121 @@
       }
     },
     "distribution": "Ubuntu",
-    "release": "20.04",
+    "release": "24.04",
     "version": "0",
     "interpreter": "bash",
-    "file": "src/code.sh",
+    "file": "src/run.sh",
     "assetDepends": [
       {
-        "name": "bedtools",
-        "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-        "folder": "/app_assets/bedtools/bedtools_v2.30.0",
-        "version": "2.30.0"
+        "id": "record-J86798j4j15qpXyVF6xGVvG7"
       },
       {
-        "name": "htslib",
-        "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-        "folder": "/app_assets/htslib/htslib_v1.15.0",
-        "version": "1.15.0"
-      },
-      {
-        "name": "python_packages",
-        "project": "project-Fkb6Gkj433GVVvj73J7x8KbV",
-        "folder": "/app_assets/python_packages/python_packages_v1.1.0",
-        "version": "1.1.0"
+        "id": "record-J1XPxvj43P3q77PGP4J68xbJ"
       }
     ]
   },
-  "developers":[
-    "org-emee_1"
+  "inputSpec": [
+    {
+      "name": "msites_file",
+      "class": "file",
+      "optional": false,
+      "label": "Microsatellites file (-d)",
+      "help": "Microsatellites/homopolymer file used by the pro workflow"
+    },
+    {
+      "name": "tumor_bam",
+      "class": "file",
+      "optional": false,
+      "label": "Tumor BAM/CRAM (-t)",
+      "help": "Tumor BAM or CRAM input"
+    },
+    {
+      "name": "tumor_bam_bai",
+      "class": "file",
+      "optional": false,
+      "label": "Tumor BAM index (.bai)",
+      "help": "BAM index that must match the tumor BAM and be made available next to it for msisensor-pro"
+    },
+    {
+      "name": "reference",
+      "class": "file",
+      "optional": true,
+      "label": "Reference FASTA (-g)",
+      "help": "Reference fasta required when the tumor input is CRAM"
+    },
+    {
+      "name": "coverage",
+      "class": "int",
+      "optional": true,
+      "default": 15,
+      "label": "Coverage threshold (-c)",
+      "help": "Coverage threshold for MSI analysis"
+    },
+    {
+      "name": "instability_threshold",
+      "class": "float",
+      "optional": true,
+      "default": 0.1,
+      "label": "Instability threshold (-i)",
+      "help": "Threshold for classifying sites as unstable (not used in pro workflow, included for compatibility with msisensor-pro cli)"
+    },
+    {
+      "name": "output_homopolymer_only",
+      "class": "boolean",
+      "optional": true,
+      "default": false,
+      "label": "Output homopolymer only (-x)",
+      "help": "If true, only homopolymer sites are output"
+    },
+    {
+      "name": "output_microsatellite_only",
+      "class": "boolean",
+      "optional": true,
+      "default": false,
+      "label": "Output microsatellite only (-y)",
+      "help": "If true, only microsatellite sites are output"
+    },
+    {
+      "name": "output_zero_coverage",
+      "class": "boolean",
+      "optional": true,
+      "default": true,
+      "label": "Output zero coverage sites (-0)",
+      "help": "If true, sites with zero coverage are included in the output"
+    }
   ],
-  "authorizedUsers": [
-    "org-emee_1"
+  "outputSpec": [
+    {
+      "name": "msi_score",
+      "class": "file",
+      "label": "MSI score file",
+      "optional": true,
+      "help": "File containing the MSI score and raw counts for stable and unstable sites identified by the pro workflow"
+    },
+    {
+      "name": "msi_all_sites",
+      "class": "file",
+      "label": "MSI all sites file",
+      "optional": true,
+      "help": "File containing details on all sites identified by the pro workflow"
+    },
+    {
+      "name": "msi_unstable_sites",
+      "class": "file",
+      "label": "Unstable sites file",
+      "optional": true,
+      "help": "File containing details on unstable sites identified by the pro workflow"
+    },
+    {
+      "name": "distribution_file",
+      "class": "file",
+      "label": "Distribution file",
+      "optional": true,
+      "help": "File containing the distribution of read counts across sites identified by the pro workflow"
+    }
   ],
+  "developers": ["org-emee_1"],
+  "authorizedUsers": ["org-emee_1"],
   "regionalOptions": {
     "aws:eu-central-1": {
       "systemRequirements": {
